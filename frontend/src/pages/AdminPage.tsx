@@ -330,7 +330,8 @@ export function AdminPage() {
             {step === 2 && <>
             <textarea
               className="min-h-24 rounded-md border border-border bg-white px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-moss/40"
-              placeholder="Dicas, uma por linha"
+              aria-label="Informações e dicas"
+              placeholder="Informações e dicas, uma por linha"
               value={tipText}
               onChange={(event) => setForm({ ...form, tips: event.target.value.split("\n") })}
             />
@@ -414,7 +415,7 @@ export function AdminPage() {
             <Input placeholder="Slug" value={problemForm.slug} onChange={(event) => setProblemForm({ ...problemForm, slug: event.target.value })} />
             <Input required placeholder="Descrição" value={problemForm.description} onChange={(event) => setProblemForm({ ...problemForm, description: event.target.value })} />
             <Input required placeholder="Possíveis causas" value={problemForm.causes} onChange={(event) => setProblemForm({ ...problemForm, causes: event.target.value })} />
-            <Input required placeholder="Recomendação" value={problemForm.recommendation} onChange={(event) => setProblemForm({ ...problemForm, recommendation: event.target.value })} />
+            <Input required placeholder="O que fazer" value={problemForm.recommendation} onChange={(event) => setProblemForm({ ...problemForm, recommendation: event.target.value })} />
             <Button type="submit" variant="dark">
               <Save className="h-4 w-4" />
               {editingProblem ? "Atualizar problema" : "Salvar problema"}

@@ -1,6 +1,6 @@
-import { Leaf, Menu, Sprout } from "lucide-react";
-import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Menu, Sprout, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Button } from "./ui/button";
 
 const navItems = [
@@ -11,50 +11,83 @@ const navItems = [
   { to: "/minhas-plantas", label: "Minhas plantas" }
 ];
 
+function Logo() {
+  return (
+    <span className="flex items-center gap-2.5 font-display text-2xl font-medium">
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-moss text-primary">
+        <Sprout aria-hidden="true" className="h-5 w-5" />
+      </span>
+      Florae
+    </span>
+  );
+}
+
 export function Layout() {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    setOpen(false);
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background supports-[min-height:100dvh]:min-h-dvh">
-      <header className="sticky top-0 z-50 shrink-0 border-b border-white/10 bg-primary/95 text-cream backdrop-blur">
+      <a href="#conteudo" className="sr-only rounded-md bg-moss px-4 py-2 font-semibold text-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60]">
+        Pular para o conteúdo
+      </a>
+      <header className="sticky top-0 z-50 shrink-0 border-b border-white/10 bg-primary/95 text-cream backdrop-blur supports-[backdrop-filter]:bg-primary/85">
         <div className="section-shell flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-xl font-semibold">
-            <Sprout className="h-6 w-6 text-moss" />
-            Florae
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm md:flex">
+          <Link to="/" aria-label="Florae, início"><Logo /></Link>
+          <nav aria-label="Principal" className="hidden items-center gap-1 text-sm font-medium md:flex">
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? "text-moss" : "text-cream/80 hover:text-cream")}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) => `rounded-full px-3.5 py-2 transition ${isActive ? "bg-moss text-primary" : "text-cream/80 hover:bg-cream/10 hover:text-cream"}`}
+              >
                 {item.label}
               </NavLink>
             ))}
           </nav>
-          <Button className="md:hidden" size="icon" variant="outline" onClick={() => setOpen((value) => !value)} aria-label="Abrir menu">
-            <Menu className="h-5 w-5" />
+          <Button className="md:hidden" size="icon" variant="outline" onClick={() => setOpen((value) => !value)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open}>
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
         {open && (
-          <nav className="section-shell grid gap-3 pb-4 text-sm md:hidden">
+          <nav aria-label="Menu móvel" className="section-shell grid gap-1 pb-4 text-sm font-medium md:hidden">
             {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-cream/85 hover:bg-white/10">
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) => `rounded-lg px-3 py-3 ${isActive ? "bg-moss text-primary" : "text-cream/85 hover:bg-white/10"}`}
+              >
                 {item.label}
               </NavLink>
             ))}
           </nav>
         )}
       </header>
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         <Outlet />
       </main>
-      <footer className="shrink-0 bg-primary py-10 text-cream">
-        <div className="section-shell flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="shrink-0 bg-primary text-cream">
+        <div className="section-shell flex flex-col gap-6 py-9 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-lg font-semibold">
-              <Leaf className="h-5 w-5 text-moss" />
-              Florae
-            </div>
-            <p className="mt-2 max-w-xl text-sm text-cream/70">Guia elegante para conhecer, cuidar e administrar informações sobre plantas.</p>
+            <Logo />
+            <p className="mt-3 max-w-md text-sm leading-6 text-cream/65">
+              Catálogo de plantas e diário de cuidados para o cultivo no dia a dia.
+            </p>
           </div>
+          <nav aria-label="Rodapé" className="hidden flex-wrap gap-x-6 gap-y-2 text-sm md:flex">
+            {navItems.map((item) => (
+              <Link key={item.to} to={item.to} className="text-cream/70 transition hover:text-moss">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </footer>
     </div>

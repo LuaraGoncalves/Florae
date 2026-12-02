@@ -10,7 +10,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
     signal: AbortSignal.timeout(options?.body instanceof FormData ? 60000 : 15000),
     headers: { ...(options?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options?.headers }
-  }).catch(() => { throw new Error("Nao foi possivel conectar. Tente novamente em instantes."); });
+  }).catch(() => { throw new Error("Não foi possível conectar. Tente novamente em instantes."); });
 
   if (!response.ok) {
     if (response.status === 401 && token) {
@@ -18,7 +18,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
       window.dispatchEvent(new Event("florae:session-expired"));
     }
     const body = await response.json().catch(() => null);
-    throw new Error(body?.message ?? "Nao foi possivel carregar os dados.");
+    throw new Error(body?.message ?? "Não foi possível carregar os dados.");
   }
 
   if (response.status === 204) {

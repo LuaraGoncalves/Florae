@@ -2,12 +2,27 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 
 export async function verifyGarden(page, base, password) {
-  const plant = { id: "garden-test", slug: "planta-teste", name: "Planta teste", scientificName: "Species test", imageUrl: "", description: "Planta para verificar os fluxos", difficulty: "EASY", light: "Luz indireta", watering: "Conforme substrato", temperature: "20 graus", humidity: "Media", substrate: "Terra", fertilizing: "Mensal", pruning: "Anual", environment: "Interior", tips: [], categories: [], problems: [] };
+  const problem = { id: "issue-test", slug: "folhas-amarelas", name: "Folhas amarelas", description: "As folhas mudam de cor.", causes: "Excesso de água.", recommendation: "Reduza a rega." };
+  const plant = { id: "garden-test", slug: "planta-teste", name: "Planta teste", scientificName: "Species test", imageUrl: "", description: "Planta para verificar os fluxos", difficulty: "EASY", light: "Luz indireta", watering: "Conforme substrato", temperature: "20 graus", humidity: "Media", substrate: "Terra", fertilizing: "Mensal", pruning: "Anual", environment: "Interior", tips: ["Família Araceae.", "Regue quando o substrato secar."], categories: [], problems: [{ problem }] };
   let saved;
-  await page.route("**/api/plantas*", async route => {
+  const plantHandler = async route => {
     if (route.request().method() === "POST") { saved = route.request().postDataJSON(); await route.fulfill({ status: 201, json: { ...plant, ...saved, id: "new-test" } }); }
     else await route.fulfill({ json: route.request().url().endsWith("/planta-teste") ? plant : [plant] });
-  });
+  };
+  await page.route("**/api/plantas*", plantHandler);
+  await page.route("**/api/plantas/**", plantHandler);
+  await page.goto(`${base}/plantas`);
+  await page.goto(`${base}/plantas/planta-teste`);
+  await page.getByRole("heading", { name: "Informações e dicas" }).waitFor();
+  await page.getByRole("heading", { name: "Problemas e cuidados" }).waitFor();
+  assert.equal(await page.getByText("Excesso de água.", { exact: true }).isVisible(), false);
+  await page.getByText("Possíveis causas", { exact: true }).click();
+  assert.equal(await page.getByText("Excesso de água.", { exact: true }).isVisible(), true);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.screenshot({ path: `artifacts/plant-information-${width}.png`, fullPage: true });
+  }
   await page.goto(`${base}/plantas`);
   await page.getByRole("button", { name: "Adicionar aos favoritos", exact: true }).click();
   await page.reload();
@@ -98,7 +113,7 @@ export async function verifyGarden(page, base, password) {
       await page.screenshot({ path: `artifacts/step-${labels[0]}-${width}.png`, fullPage: true });
     }
     if (labels[0] === "Rega") {
-      const tips = page.getByPlaceholder("Dicas, uma por linha", { exact: true });
+      const tips = page.getByPlaceholder("Informações e dicas, uma por linha", { exact: true });
       await tips.fill("Primeira dica");
       await tips.press("End");
       await tips.press("Enter");
@@ -131,7 +146,7 @@ export async function verifyGarden(page, base, password) {
     await page.locator("#catalog-editor").getByPlaceholder("Descrição", { exact: true }).fill("Descricao de teste valida");
     if (tab === "Problemas") {
       await page.getByPlaceholder("Possíveis causas", { exact: true }).fill("Causas de teste");
-      await page.getByPlaceholder("Recomendação", { exact: true }).fill("Recomendacao de teste");
+      await page.getByPlaceholder("O que fazer", { exact: true }).fill("Recomendacao de teste");
     }
     await page.getByRole("button", { name: tab === "Categorias" ? "Salvar categoria" : "Salvar problema", exact: true }).click();
     await page.getByRole("checkbox", { name, exact: true }).waitFor();

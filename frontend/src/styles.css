@@ -7,17 +7,56 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  h1,
+  h2 {
+    @apply font-display tracking-tight;
+    font-optical-sizing: auto;
   }
 
   ::selection {
     @apply bg-moss text-primary;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.24em] text-leaf;
+  }
+
+  .field {
+    @apply h-11 w-full min-w-0 rounded-lg border border-border bg-white px-3 text-sm font-normal text-primary outline-none transition focus:border-primary focus:ring-4 focus:ring-moss/50;
   }
 }
 
 @layer utilities {
   .section-shell {
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .leaf-pattern {
+    background-image: radial-gradient(circle at 20% 0%, rgba(223, 244, 189, 0.12), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(49, 95, 60, 0.55), transparent 50%);
   }
 }
