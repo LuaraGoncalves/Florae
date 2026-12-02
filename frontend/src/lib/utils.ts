@@ -10,3 +10,9 @@ export const difficultyLabels = {
   MEDIUM: "Médio",
   HARD: "Difícil"
 } as const;
+
+export const difficultyStyles = {
+  EASY: "bg-moss text-primary",
+  MEDIUM: "bg-sand text-primary",
+  HARD: "bg-[#f6e3d4] text-[#8a4a1f]"
+} as const;
